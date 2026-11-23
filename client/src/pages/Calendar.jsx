@@ -9,6 +9,21 @@ import { Menu, Transition } from '@headlessui/react';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon, Bars3Icon, TrashIcon, PencilIcon, ArrowLeftIcon } from '@heroicons/react/20/solid';
 import api from '../api/axios';
 
+// Map event types to UI classes used across views
+const TYPE_VIS = {
+  Meeting: { item: 'bg-purple-50 border-purple-500 text-purple-900', badge: 'bg-purple-100 text-purple-700' },
+  Study: { item: 'bg-blue-50 border-blue-500 text-blue-900', badge: 'bg-blue-100 text-blue-700' },
+  'Exam Preparation': { item: 'bg-amber-100 border-amber-500 text-amber-900', badge: 'bg-amber-100 text-amber-800' },
+  'Career Development': { item: 'bg-green-50 border-green-500 text-green-900', badge: 'bg-green-100 text-green-800' },
+  Wellness: { item: 'bg-pink-50 border-pink-400 text-pink-800', badge: 'bg-pink-100 text-pink-700' },
+  default: { item: 'bg-blue-50 border-blue-500 text-blue-900', badge: 'bg-blue-100 text-blue-700' },
+};
+
+const getTypeStyles = (type, isAssignment) => {
+  if (isAssignment) return { item: 'bg-red-50 border-red-500 text-red-900', badge: 'bg-red-100 text-red-700' };
+  return TYPE_VIS[type] || TYPE_VIS.default;
+};
+
 const Calendar = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -27,7 +42,7 @@ const Calendar = () => {
   // Modal State
   const [showModal, setShowModal] = useState(false);
   const [newEvent, setNewEvent] = useState({
-    title: '', description: '', startTime: '', endTime: '', type: 'Study', participantEmail: ''
+    title: '', description: '', startTime: '', endTime: '', type: 'Study', participantEmail: '', importance: 3
   });
   const [isEditing, setIsEditing] = useState(false);
 
@@ -74,7 +89,7 @@ const Calendar = () => {
 
       setShowModal(false);
       setIsEditing(false);
-      setNewEvent({ title: '', description: '', startTime: '', endTime: '', type: 'Study', participantEmail: '' });
+      setNewEvent({ title: '', description: '', startTime: '', endTime: '', type: 'Study', participantEmail: '', importance: 3 });
       fetchData();
     } catch (err) {
       alert(err.response?.data?.message || "Failed to save event");
@@ -226,15 +241,15 @@ const Calendar = () => {
 
             <div className="space-y-2">
               <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider pl-1 dark:text-gray-400">Other</p>
-              <SidebarItem color="bg-yellow-500" label="Personal" active />
-              <SidebarItem color="bg-orange-500" label="Kids" />
-              <SidebarItem color="bg-gray-400" label="Holidays" icon />
+              <SidebarItem color="bg-amber-500" label="Exam Preparation" active />
+              <SidebarItem color="bg-green-500" label="Career Development" active />
+              <SidebarItem color="bg-pink-400" label="Wellness" active />
             </div>
           </div>
 
           <div className="p-4 border-t border-gray-200 dark:border-gray-700">
             <button onClick={() => {
-              setNewEvent({ title: '', description: '', startTime: '', endTime: '', type: 'Study', participantEmail: '' });
+              setNewEvent({ title: '', description: '', startTime: '', endTime: '', type: 'Study', participantEmail: '', importance: 3 });
               setIsEditing(false);
               setShowModal(true);
             }} className="w-full py-2 flex items-center justify-center gap-2 bg-white border border-gray-200 rounded shadow-sm text-sm font-medium hover:bg-gray-50 transition text-gray-700 dark:bg-[#1F1F1F] dark:border-gray-700 dark:hover:bg-[#2C2C2C] dark:text-gray-100">
@@ -291,8 +306,8 @@ const Calendar = () => {
                 <div className="w-12 h-12 bg-gray-50 rounded-full flex items-center justify-center mb-3 dark:bg-[#2C2C2C]">
                   <span className="text-xl">📅</span>
                 </div>
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">No event selected</p>
-                  <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">Select an event on the calendar to see details or edit.</p>
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">No event selected</p>
+                <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">Select an event on the calendar to see details or edit.</p>
               </div>
             ) : (
               <div className="p-5 animate-in fade-in duration-200">
@@ -300,15 +315,13 @@ const Calendar = () => {
                   <div className="flex items-center gap-3">
                     {/* Checkbox for Done */}
                     <div
-                        onClick={() => toggleEventCompletion(selectedEvent)}
-                        className={`w-5 h-5 rounded border cursor-pointer flex items-center justify-center transition
+                      onClick={() => toggleEventCompletion(selectedEvent)}
+                      className={`w-5 h-5 rounded border cursor-pointer flex items-center justify-center transition
                                       ${selectedEvent.isCompleted ? 'bg-green-500 border-green-500' : 'bg-white border-gray-300 hover:border-gray-400 dark:bg-[#1F1F1F] dark:border-gray-700 dark:hover:border-gray-500'}`}
                     >
                       {selectedEvent.isCompleted && <span className="text-white text-xs font-bold">✓</span>}
                     </div>
-                    <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded
-                                ${selectedEvent.isAssignment ? 'bg-red-100 text-red-700' :
-                        selectedEvent.type === 'Meeting' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                    <span className={`text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded ${selectedEvent.isAssignment ? 'bg-red-100 text-red-700' : getTypeStyles(selectedEvent.type, false).badge}`}>
                       {selectedEvent.isAssignment ? 'Assignment' : selectedEvent.type}
                     </span>
                   </div>
@@ -332,6 +345,19 @@ const Calendar = () => {
                     ) : 'All Day'}
                   </div>
                 </div>
+
+                {/* Only show Importance for our new custom categories */}
+                {['Exam Preparation', 'Career Development', 'Wellness'].includes(selectedEvent.type) && (
+                  <div className="mt-4">
+                    <span className="text-xs text-gray-500 font-semibold uppercase tracking-wider">Importance Level</span>
+                    <div className="mt-1 flex items-center">
+                      {/* A sleek little badge showing the score */}
+                      <span className={`px-3 py-1 rounded-md text-sm font-bold ${selectedEvent.isAssignment ? 'bg-red-100 text-red-700' : getTypeStyles(selectedEvent.type, false).badge}`}>
+                        {selectedEvent.importance || 3} / 5
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {selectedEvent.description && (
                   <div className="mb-6">
@@ -447,7 +473,7 @@ const MiniCalendar = ({ currentMonth, setCurrentMonth, selectedDate, setSelected
             >
               {format(day, 'd')}
             </button>
-            
+
           )
         })}
       </div>
@@ -474,10 +500,7 @@ const MonthView = ({ currentMonth, getItemsForDay, selectedDate, onEventClick })
             {items.slice(0, 4).map((item, idx) => (
               <div key={idx}
                 onClick={(e) => { e.stopPropagation(); onEventClick(item); }}
-                className={`text-[10px] px-1.5 py-0.5 rounded truncate font-medium cursor-pointer transition
-                        ${item.isCompleted ? 'bg-gray-100 text-gray-400 line-through' :
-                    item.type === 'Meeting' ? 'bg-purple-100 text-purple-700 hover:bg-purple-200' :
-                      item.isAssignment ? 'bg-red-100 text-red-700 hover:bg-red-200' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'} dark:bg-[#1F1F1F] dark:text-gray-100` }>
+                className={`text-[10px] px-1.5 py-0.5 rounded truncate font-medium cursor-pointer transition ${item.isCompleted ? 'bg-gray-100 text-gray-400 line-through' : `${getTypeStyles(item.type, item.isAssignment).item} hover:opacity-95`} dark:bg-[#1F1F1F] dark:text-gray-100`}>
                 {item.title}
               </div>
             ))}
@@ -560,10 +583,7 @@ const TimeGridView = ({ viewMode, selectedDate, getItemsForDay, onSlotClick, onE
 
                   return (
                     <div key={idx}
-                      className={`absolute inset-x-1 rounded px-2 py-1 text-xs border-l-2 shadow-sm overflow-hidden z-20 cursor-pointer transition-all hover:brightness-95 group
-                                   ${item.isCompleted ? 'bg-gray-100 border-gray-300 text-gray-400 grayscale opacity-70' :
-                          item.type === 'Meeting' ? 'bg-purple-50 border-purple-500 text-purple-900' :
-                            item.isAssignment ? 'bg-red-50 border-red-500 text-red-900' : 'bg-blue-50 border-blue-500 text-blue-900'} dark:bg-[#1F1F1F] dark:text-gray-100`}
+                      className={`absolute inset-x-1 rounded px-2 py-1 text-xs border-l-2 shadow-sm overflow-hidden z-20 cursor-pointer transition-all group ${item.isCompleted ? 'bg-gray-100 border-gray-300 text-gray-400 grayscale opacity-70' : getTypeStyles(item.type, item.isAssignment).item} dark:bg-[#1F1F1F] dark:text-gray-100`}
                       style={{ top: `${top}px`, height: `${height}px` }}
                       onClick={(e) => { e.stopPropagation(); onEventClick(item); }}
                     >
@@ -612,13 +632,17 @@ const CreateEventModal = ({ showModal, setShowModal, newEvent, setNewEvent, hand
                 <input autoFocus type="text" placeholder="Event Title" className="w-full text-xl font-semibold border-b border-gray-200 focus:border-red-500 outline-none pb-2 placeholder-gray-300"
                   value={newEvent.title} onChange={e => setNewEvent({ ...newEvent, title: e.target.value })} required />
 
-                <div className="flex gap-2">
-                  {['Study', 'Meeting'].map(t => (
-                    <button key={t} type="button" onClick={() => setNewEvent({ ...newEvent, type: t })}
-                      className={`flex-1 py-1 text-sm rounded border ${newEvent.type === t ? 'bg-gray-800 text-white border-gray-800' : 'text-gray-600 border-gray-200 hover:bg-gray-50'}`}>
-                      {t}
-                    </button>
-                  ))}
+                <div>
+                  <label className="text-[10px] uppercase font-bold text-gray-400">Type</label>
+                  <select
+                    value={newEvent.type}
+                    onChange={e => setNewEvent({ ...newEvent, type: e.target.value })}
+                    className="w-full mt-1 bg-gray-50 rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-blue-500"
+                  >
+                    {['Study', 'Meeting', 'Exam Preparation', 'Career Development', 'Wellness'].map(t => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="flex gap-2">
@@ -638,6 +662,29 @@ const CreateEventModal = ({ showModal, setShowModal, newEvent, setNewEvent, hand
                   <div>
                     <input type="email" placeholder="Add guest email" className="w-full bg-transparent border-b border-gray-200 text-sm py-1 outline-none focus:border-purple-500"
                       value={newEvent.participantEmail} onChange={e => setNewEvent({ ...newEvent, participantEmail: e.target.value })} />
+                  </div>
+                )}
+
+                {/* The Conditional Importance Slider */}
+                {['Exam Preparation', 'Career Development', 'Wellness'].includes(newEvent.type) && (
+                  <div className="animate-fade-in-up mt-4">
+                    <label className="text-[10px] uppercase font-bold text-gray-400">
+                      Importance Level:
+                      <span className="ml-2 inline-flex items-center justify-center bg-black text-white text-xs font-semibold px-2 py-0.5 rounded">{newEvent.importance || 3}</span>
+                    </label>
+                    <div className="flex items-center gap-4 mt-3">
+                      <span className="text-xs text-gray-500">Low</span>
+                      <input
+                        type="range"
+                        min="1"
+                        max="5"
+                        step="1"
+                        value={newEvent.importance || 3}
+                        onChange={(e) => setNewEvent({ ...newEvent, importance: Number(e.target.value) })}
+                        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#0075D8]"
+                      />
+                      <span className="text-xs text-gray-500">High</span>
+                    </div>
                   </div>
                 )}
 

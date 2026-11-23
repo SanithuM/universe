@@ -9,14 +9,12 @@ import api from './api/axios'; // Need api to fetch the logged-in user
 
 // Import Components
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Problem from './components/Problem';
-import Solution from './components/Solution';
-import PriorityEngine from './components/PriorityEngine';
-import DashboardPreview from './components/Dashboard';
-import HowItWorks from './components/HowItWorks';
-import Testimonials from './components/Testimonials';
-import Footer from './components/Footer';
+import Hero from './components/hero.tsx'
+import Statement from './components/Statement.tsx'
+import Features from './components/Features.tsx';
+import Semester from './components/Semester.tsx';
+import GroupsFeature from './components/Groups.tsx';
+import {Faq, Cta, Footer} from './components/Closing.tsx';
 import ResetPassword from './components/ResetPassword';
 import ForgotPassword from './components/ForgotPassword';
 
@@ -59,14 +57,13 @@ const LandingPage = () => {
     <div className="min-h-screen bg-white text-gray-900 antialiased">
       {/* Navbar with navigation logic */}
       <Navbar onPricingClick={() => navigate('/notion-demo')} />
-
       <Hero />
-      <Problem />
-      <Solution />
-      <PriorityEngine />
-      <DashboardPreview />
-      <HowItWorks />
-      <Testimonials />
+      <Statement />
+      <Features />
+      <Semester />
+      <GroupsFeature />
+      <Faq />
+      <Cta />
       <Footer />
     </div>
   );

@@ -1,5 +1,72 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Caveat:wght@500;700&family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap");
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+@theme{
+	--font-manrope: "Manrope", ui-sans-serif, system-ui, sans-serif;
+	--font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+	--color-u-canvas: #f7f7fa;
+	--color-u-sunk: #eeeef4;
+	--color-u-ink: #14163a;
+	--color-u-ink-2: #4b4d63;
+	--color-u-mute: #6b6d85;
+	--color-u-rule: #e4e4ed;
+	--color-u-brand: #4a5cf6;
+	--color-u-brand-deep: #1b1e4b;
+	--color-u-brand-soft: #eceeff;
+	--color-u-coral: #ee5d38;
+	--color-u-coral-soft: #fce4da;
+	--color-u-lavender: #d7d9ff;
+
+	--font-display: "Bricolage Grotesque", "Geist", ui-sans-serif, sans-serif;
+	--font-hand: "Caveat", cursive;
+	--color-night: #0d0f1c;
+	--color-night-2: #171a2e;
+	--color-cobalt: #3b4cf5;
+	--color-hl: #ffe45c;
+	--color-snow: #fbfaf7;
+
+	--font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "Geist Mono", ui-monospace, monospace;
+	--font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+	--color-paper: #f6f4ee;
+	--color-paper-2: #efece3;
+	--color-ink: #191916;
+	--color-ink-2: #3a3934;
+	--color-muted: #75726a;
+	--color-line: #e2ddd1;
+	--color-accent: #e0531f;
+	--color-accent-soft: #fbe3d6;
+
+	--color-tag-blue: #dfe8f6;
+	--color-tag-blue-ink: #2c5491;
+	--color-tag-green: #dcecdf;
+	--color-tag-green-ink: #2f6b3d;
+	--color-tag-amber: #f6e9c9;
+	--color-tag-amber-ink: #85601a;
+	--color-tag-rose: #f5dfe0;
+	--color-tag-rose-ink: #96383f;
+	--color-tag-violet: #e7e1f3;
+	--color-tag-violet-ink: #5a4590;
+}
+
+@layer base {
+	html {
+		scroll-behavior: smooth;
+		scroll-padding-top: 6rem;
+	}
+	body {
+		@apply bg-paper text-ink font-sans antialiased;
+		font-feature-settings: "ss01", "cv11";
+	}
+	::selection {
+		background: var(--color-accent-soft);
+	}
+	input[type="range"] {
+		accent-color: var(--color-ink);
+	}
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 

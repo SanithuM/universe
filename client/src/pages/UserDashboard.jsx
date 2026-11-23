@@ -256,8 +256,11 @@ function PriorityCard({ task, onStatusChange, onDelete }) {
       {/* Progress Bar */}
       <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
         <div
-          className={`h-full rounded-full ${priority.progressColor}`}
-          style={{ width: `${Math.min(task.academicWeight || 0, 100)}%` }}
+          className={`h-full rounded-full transition-all duration-500 ease-out ${isDone ? 'bg-green-500' : priority.progressColor
+            }`}
+          style={{
+            width: isDone ? '100%' : `${Math.min(task.academicWeight || 0, 100)}%`
+          }}
         />
       </div>
     </div>
