@@ -1,6 +1,6 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, FileText, Gauge } from "lucide-react";
-import { AppMock } from "./AppMock";
+import { AppMock } from "./appmock";
 import { Button, ease } from "./ui";
 import {useNavigate} from "react-router-dom";
 
