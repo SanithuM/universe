@@ -13,7 +13,7 @@ import {
   User,
 } from "lucide-react";
 import { priorityScore } from "../data";
-import { scoreTone } from "./AppMock";
+import { scoreTone } from "./appmock";
 import { Avatar, CourseChip, ease, type CourseCode } from "./ui";
 
 function Frame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
